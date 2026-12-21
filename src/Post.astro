@@ -1,0 +1,5 @@
+---
+import Layout from './Layout.astro'
+const {frontmatter:p}=Astro.props
+---
+<Layout {...p}><article><a href="/#blog">← Engineering notes</a><h1>{p.title}</h1><small>{p.category} · {p.date}</small><slot/></article></Layout>

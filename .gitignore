@@ -1,0 +1,10 @@
+dist/
+node_modules/
+.astro/
+.env*
+drafts/
+
+*Zone.Identifier
+portfolio.zip
+/PROJECT_STATE.md
+/TASK_QUEUE.md

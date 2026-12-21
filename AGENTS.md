@@ -1,0 +1,1 @@
+For updates, inspect the public projects linked from src/pages/index.astro. Draft only evidence-backed changes. Keep drafts local until approved. Never include private material or credentials. Run npm test and check mobile and desktop navigation. Use a feature branch for changes and report test results. Verify the published homepage and article URLs after deployment.
