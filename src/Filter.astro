@@ -2,7 +2,7 @@
 const {posts}=Astro.props
 ---
 <div id="filters" hidden>
-<label>Search titles <input type="search" id="query"/></label>
+<label>Search titles or tags <input type="search" id="query"/></label>
 <label>Topic <select id="topic"><option value="">All topics</option>
 {[...new Set(posts.map(p=>p.frontmatter.category))].map(c=><option>{c}</option>)}</select></label>
 <button id="reset">Clear</button>

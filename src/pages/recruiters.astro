@@ -1,0 +1,17 @@
+---
+import Profiles from '../Profiles.astro'
+import facts from '../resume.json'
+import {projects} from '../projects.js'
+import Layout from '../Layout.astro'
+import Icon from '../Icon.astro'
+---
+<Layout title="For recruiters" description="A quick review of Rama Krishnan’s career goals, technical skills, project evidence and downloadable résumé.">
+<section><small class="label">Candidate overview · Junior roles</small>
+<h1>{facts.name}</h1><p>{facts.objective}</p>
+<strong>{facts.education}</strong>
+<div class="actions"><a class="button" href="/Rama-Krishnan.pdf" download><Icon name="download"/>Download résumé</a>
+<a href="/#contact">Contact</a></div><Profiles/>
+<h2 class="sub">Project evidence</h2>
+<div class="grid">{projects.map(p=><div class="panel"><small>{p.type}</small><h3>{p.name}</h3><p>{p.resume}</p><a href={'/projects/'+p.slug+'/'} aria-label={'View case study for '+p.name}>View case study →</a></div>)}</div>
+<h2 class="sub">Technical skills</h2><p>{facts.skills}</p>
+<a href="/about/">Project experience, labs and learning goals →</a></section></Layout>

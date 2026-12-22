@@ -1,20 +1,42 @@
 ---
 import Layout from '../../Layout.astro'
+import Icon from '../../Icon.astro'
+import Art from '../../Art.astro'
 import {projects} from '../../projects.js'
+import {cases} from '../../cases.js'
 export function getStaticPaths(){
- return projects.map(p=>({params:{slug:p.slug},props:{p}}))
+ return projects.map((p,i)=>({params:{slug:p.slug},props:{p,i}}))
 }
-const {p}=Astro.props
+const {p,i}=Astro.props
+const detail=cases[i]
 ---
 <Layout title={p.name} description={p.summary}>
 <article>
 <a href="/#projects">← All projects</a>
-<h1>{p.name}</h1><small>{p.tech}</small>
-<p class="case">{p.stars} {p.stars===1?"star":"stars"} · {p.forks} {p.forks===1?"fork":"forks"} on GitHub at last sync</p>
+<h1>{p.name}</h1><small>{p.type} · {p.tag}</small>
+<p>{p.summary}</p>
+<div class="actions"><a class="button" href={p.repo}><Icon name="github"/>Source code</a><a href={p.repo+'/releases/tag/'+p.tag}>Release {p.tag} <Icon name="external"/></a></div>
+<p>{p.stars} {p.stars===1?'star':'stars'} · {p.forks} {p.forks===1?'fork':'forks'} on GitHub at last sync</p>
+<figure>
+{detail.image ? <a href={'/'+detail.image+'-1120.webp'} aria-label="Open full-size screenshot"><img alt={detail.alt} width="1120" height={i===1?744:735} loading="lazy" src={'/'+detail.image+'-1120.webp'} srcset={'/'+detail.image+'-480.webp 480w, /'+detail.image+'-1120.webp 1120w'} sizes="(max-width: 920px) 90vw, 840px"/></a> : <div class="illustration"><Art index={i}/></div>}
+<figcaption>{detail.caption||'Architecture illustration · A directory identity connected to related objects'}</figcaption></figure>
 <h2>{p.question}</h2><p>{p.problem}</p>
-<h2>How it works</h2><p>{p.design}</p>
-<h2>Design tradeoff</h2><p>{p.limit}</p>
-<h2>Try it yourself</h2><p>{p.example}</p>
-<div class="actions"><a href={p.repo}>Source code ↗</a><a href={p.repo+'/releases/tag/'+p.tag}>Release {p.tag} ↗</a></div>
-{p.note && <a href={'/posts/'+p.note+'/'}>Read the engineering note →</a>}
+<h3>Design objective</h3><p>{detail.goal}</p>
+<h2>Architecture</h2>
+<small>{p.tech}</small><p>{p.design}</p>
+<p>Choose a stage to explore the data flow.</p>
+<div class="flow">{detail.steps.map(([name],n)=><>{n>0 && <Icon name="arrow"/>}<a href={'#stage-'+n}>{name}</a></>)}</div>
+{detail.steps.map(([name,text],n)=><details id={'stage-'+n}><summary>{n+1}. {name}</summary><p>{text}</p></details>)}
+<script is:inline>
+for(const a of document.querySelectorAll('.flow a'))a.addEventListener('click',e=>{
+ const d=document.getElementById(a.hash.slice(1))
+ if(d){e.preventDefault();d.open=true;d.querySelector('summary').focus()}
+})
+</script>
+<h2>Security boundaries</h2><p>{detail.boundary}</p>
+<h2>How to validate the design</h2><p>{p.example}</p>
+<h3>What the release demonstrates</h3><p>{detail.outcome}</p>
+<h2>Limitations</h2><p>{p.limit}</p>
+<h2>Design lesson</h2><p>{detail.lesson}</p>
+{p.note && <a href={'/posts/'+p.note+'/'}>Read the engineering note <Icon name="arrow"/></a>}
 </article></Layout>

@@ -7,7 +7,7 @@ const posts=[...home.matchAll(/href="(\/posts\/[^"]+)"/g)]
 assert(posts.length>=2)
 for(const [,url] of posts)assert(existsSync('dist'+url.replace(/\/$/,'')+'/index.html'))
 for(const id of ['projects','blog','about'])assert(home.includes('id="'+id+'"'))
-const paths=['/','/resume/',...cases,...posts.map(([,url])=>url)]
+const paths=['/','/resume/','/about/','/writing/','/recruiters/',...cases,...posts.map(([,url])=>url)]
 const site='https://virutoo.github.io'
 const sitemap=readFileSync('dist/sitemap.xml','utf8')
 const rss=readFileSync('dist/rss.xml','utf8')
@@ -23,6 +23,7 @@ for(const path of paths){
     const url=new URL(href,'https://virutoo.github.io'+path)
     if(url.origin!=='https://virutoo.github.io')continue
     if(url.pathname==='/rss.xml'){assert(existsSync('dist/rss.xml'));continue}
+    if(url.pathname.endsWith('.webp')){assert(existsSync('dist'+url.pathname)); continue}
     if(url.pathname.endsWith('.pdf')){
       assert.equal(readFileSync('dist'+url.pathname).subarray(0,5).toString(),'%PDF-')
       continue

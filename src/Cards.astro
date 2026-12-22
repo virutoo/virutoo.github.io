@@ -1,0 +1,11 @@
+---
+import {projects} from './projects.js'
+import Icon from './Icon.astro'
+import Art from './Art.astro'
+---
+<div class="grid cards">{projects.map((p,i)=><div class={'panel card tone'+i}>
+<div class="illustration" role="img" aria-label={p.name+' · Concept illustration'}><Art index={i}/><span class="version">{p.tag}</span></div>
+<div class="inside">
+<small>{p.type}</small><h3>{p.name}</h3><p>{p.summary}</p>
+<div class="stack">{p.tech.split(' · ').map(t=><span>{t}</span>)}</div>
+<div class="row links"><a href={'/projects/'+p.slug+'/'} aria-label={'Case study for '+p.name}>Case study <Icon name="arrow" size={17}/></a><a href={p.repo} aria-label={p.name+' on GitHub'}><Icon name="github"/>GitHub</a></div></div></div>)}</div>
