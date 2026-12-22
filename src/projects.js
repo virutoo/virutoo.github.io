@@ -1,9 +1,8 @@
-import releases from './releases.json'
+import facts from './resume.json'
+import metadata from './metadata.json'
 export const projects = [
 {
- resume:'Built an offline graph viewer for exported directory data. Connected NetworkX to a React interface through FastAPI and added HTML and JSON reporting.',
- slug:'ad-attack-path-analyzer', type:'Identity security', name:'AD Attack Path Analyzer',
- tech:'Python · FastAPI · NetworkX · React',
+ slug:'ad-attack-path-analyzer', type:'Identity security',
  summary:'Model Active Directory relationships offline and export findings for review.',
  question:'Who inherits access through a nested group?',
  problem:'A group list shows direct members. To explain why an account appears in an access review, a reviewer may need to trace several levels of membership across different lists.',
@@ -13,8 +12,7 @@ export const projects = [
  note:'graphs'
 },
 {
- resume:'Created a local Streamlit walkthrough that connects four fictional review items to accountable teams. Included a sample PDF for sharing the review.',
- slug:'redpilot-ai',type:'Security reviews',name:'RedPilot AI',tech:'Python · Streamlit',
+ slug:'redpilot-ai',type:'Security reviews',
  summary:'Connect a fictional security review to the team responsible for each follow-up.',
  question:'What happens after the review meeting?',
  problem:'A summary can tell a manager how many items are open while leaving the next step unclear. The portfolio edition uses a fictional October review to make that handoff visible.',
@@ -23,8 +21,7 @@ export const projects = [
  example:'Open the walkthrough linked in the README. Read the executive summary, then find the Finance follow-up. Try explaining the owner and next step to a colleague without showing the dashboard.'
 },
 {
- resume:'Developed an offline quiz app with timed exams and explanation review. Separated user-supplied JSON questions from the public code release.',
- slug:'ceh-v13-exam-simulator',type:'Learning tools',name:'CEH v13 Exam Simulator',tech:'Python · JavaScript · JSON',
+ slug:'ceh-v13-exam-simulator',type:'Learning tools',
  summary:'Practice by topic and review mistakes offline with a personal question bank.',
  question:'How can a study app work without bundled questions?',
  problem:'I wanted learners to reuse the simulator with their own material. Shipping a fixed question bank would tie the interface to a single set of study notes.',
@@ -33,4 +30,4 @@ export const projects = [
  example:'Create a small practice file in the documented format. Answer one question incorrectly, review the explanation and mark it for another attempt. That short sequence exercises the feedback loop.',
  note:'simulator'
 }
-].map(p=>({...p,tag:releases[p.slug],repo:'https://github.com/virutoo/'+p.slug}))
+].map(p=>({...p,...facts.projects[p.slug],tag:metadata[p.slug].tag,stars:metadata[p.slug].stars,forks:metadata[p.slug].forks,repo:'https://github.com/virutoo/'+p.slug}))

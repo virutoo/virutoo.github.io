@@ -1,13 +1,20 @@
 name: Portfolio
+concurrency:
+  group: portfolio-${{ github.ref }}
+  cancel-in-progress: false
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '15 4 * * 1'
 permissions:
   contents: read
 jobs:
   build:
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -16,13 +23,20 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+      - id: sync
+        if: github.event_name == 'schedule'
+        env:
+          PORTFOLIO_AUTOMATION: ${{ vars.PORTFOLIO_AUTOMATION }}
+        run: |
+          node sync.mjs --scheduled
+          if ! git diff --quiet -- src/metadata.json; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
       - run: npm ci
       - run: npm test
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
   publish:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'schedule' || needs.build.outputs.changed == 'true')
     needs: build
     runs-on: ubuntu-latest
     permissions:

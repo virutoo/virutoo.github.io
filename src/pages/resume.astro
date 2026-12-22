@@ -1,19 +1,20 @@
 ---
+import facts from '../resume.json'
 import Layout from '../Layout.astro'
 import {projects} from '../projects.js'
 ---
 <Layout title="Résumé" description="Rama Krishnan’s cybersecurity projects, technical skills and education.">
 <article class="resume">
 <small>CYBERSECURITY / ENTRY LEVEL</small>
-<h1>Rama Krishnan</h1>
-<p>Seeking junior penetration testing roles with a focus on web applications and identity security.</p>
+<h1>{facts.name}</h1>
+<p>{facts.objective}</p>
 <a href="https://github.com/virutoo">github.com/virutoo</a> · <a href="https://virutoo.github.io/">virutoo.github.io</a>
 <div class="actions"><a href="/Rama-Krishnan.pdf" download>Download PDF ↓</a><button onclick="window.print()">Print résumé</button></div>
 <h2>Selected projects</h2>
 {projects.map(p=><div><h3><a href={p.repo}>{p.name}</a></h3><small>{p.tech}</small><p>{p.resume}</p></div>)}
 <h2>Technical skills</h2>
-<p>Python, FastAPI, pytest, JavaScript, React, NetworkX, Linux, Wireshark and Burp Suite Professional</p>
-<h2>Education and training</h2><p>BE in Mechanical Engineering · Preparing for CEH v13</p>
+<p>{facts.skills}</p>
+<h2>Education and training</h2><p>{facts.education}</p>
 </article></Layout>
 <style>
 h3{margin-bottom:3px}

@@ -10,6 +10,7 @@ const {p}=Astro.props
 <article>
 <a href="/#projects">← All projects</a>
 <h1>{p.name}</h1><small>{p.tech}</small>
+<p class="case">{p.stars} {p.stars===1?"star":"stars"} · {p.forks} {p.forks===1?"fork":"forks"} on GitHub at last sync</p>
 <h2>{p.question}</h2><p>{p.problem}</p>
 <h2>How it works</h2><p>{p.design}</p>
 <h2>Design tradeoff</h2><p>{p.limit}</p>

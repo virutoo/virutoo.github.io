@@ -15,10 +15,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - run: node sync.mjs
+      - run: node sync.mjs --apply
       - id: changes
         run: |
-          git diff -- src/releases.json > releases.patch
+          git diff -- src/metadata.json > releases.patch
           if test -s releases.patch; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
       - if: steps.changes.outputs.changed == 'true'
         run: npm ci && npm test

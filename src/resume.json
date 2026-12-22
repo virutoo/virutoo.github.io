@@ -1,0 +1,23 @@
+{
+  "name": "Rama Krishnan",
+  "objective": "Seeking junior penetration testing roles with a focus on web applications and identity security.",
+  "skills": "Python, FastAPI, pytest, JavaScript, React, NetworkX, Linux, Wireshark and Burp Suite Professional",
+  "education": "BE in Mechanical Engineering · Preparing for CEH v13",
+  "projects": {
+    "ad-attack-path-analyzer": {
+      "name": "AD Attack Path Analyzer",
+      "tech": "Python · FastAPI · NetworkX · React",
+      "resume": "Built an offline graph viewer for exported directory data. Connected NetworkX to a React interface through FastAPI and added HTML and JSON reporting."
+    },
+    "redpilot-ai": {
+      "name": "RedPilot AI",
+      "tech": "Python · Streamlit",
+      "resume": "Created a local Streamlit walkthrough that connects four fictional review items to accountable teams. Included a sample PDF for sharing the review."
+    },
+    "ceh-v13-exam-simulator": {
+      "name": "CEH v13 Exam Simulator",
+      "tech": "Python · JavaScript · JSON",
+      "resume": "Developed an offline quiz app with timed exams and explanation review. Separated user-supplied JSON questions from the public code release."
+    }
+  }
+}

@@ -5,6 +5,10 @@ Add posts in src/pages/posts using the same metadata as existing posts. Keep unp
 ## Maintaining the portfolio
 Use Node 24 and npm ci followed by npm test. Use npm run dev to preview. The existing site is already configured. Do not run launch again.
 
-Edit src/projects.js for case studies and résumé bullets. Update the print version by saving /resume/ as an A4 PDF with browser headers and footers disabled to public/Rama-Krishnan.pdf. Review the exported file before committing. Blog Markdown feeds the home page, RSS and sitemap.
+Edit src/projects.js for case studies. The approved résumé fields and shared project labels live in src/resume.json. After approval print /resume/ on A4 without browser headers and save the reviewed PDF in public/Rama-Krishnan.pdf. Never put private proposals, career records or local settings here.
 
-Every Monday at 03:30 UTC, Review project releases checks the three public repositories. It never writes to main. If release tags change, download the release-update artifact from Actions, inspect releases.patch, and use git apply --check releases.patch then git apply releases.patch on a fresh branch. Verify the case studies still describe each release and run npm test before opening a PR. For a local refresh run node sync.mjs. Only RedPilot allows prereleases.
+## Public automation
+
+Run node sync.mjs for a read-only summary. Use node sync.mjs --apply in an isolated branch to refresh only src/metadata.json. The weekly review workflow produces a patch. Only RedPilot allows prereleases. The Pages schedule builds on Mondays, but cannot publish scheduled changes unless both production in automation.json and the PORTFOLIO_AUTOMATION repository variable are explicitly approved and enabled. Normal reviewed main deployments still use the existing Pages workflow.
+
+Run node health.mjs to check the public site. Daily health checks and weekly discovery start only after merging the workflow files. Contribution links stay hidden while src/contributions.json is empty. Every new contribution needs individual review.

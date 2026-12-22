@@ -38,4 +38,4 @@ const mock=async()=>({ok:true,json:async()=>[
  {tag_name:'v1.0.0',published_at:'2026-01'},
  {tag_name:'v3.0.0',draft:true,published_at:'2026-04'}]})
 assert.deepEqual(await refresh({sample:'','redpilot-ai':''},mock),{sample:'v1.0.0','redpilot-ai':'v2.0.0-alpha'})
-await assert.rejects(refresh({sample:''},async()=>({ok:false,status:403})))
+await assert.rejects(refresh({sample:''},async()=>({ok:false,status:404})))

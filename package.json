@@ -1,1 +1,1 @@
-{"name":"portfolio","private":true,"type":"module","scripts":{"build":"astro build","dev":"astro dev","test":"npm run build && node check.mjs","launch":"node publish.mjs"},"dependencies":{"astro":"^7.5.3"},"allowScripts":{"esbuild":false,"sharp":false}}
+{"name":"portfolio","private":true,"type":"module","scripts":{"build":"astro build","dev":"astro dev","test":"npm run build && node check.mjs && node --test test-automation.mjs","launch":"node publish.mjs"},"dependencies":{"astro":"^7.5.3"},"allowScripts":{"esbuild":false,"sharp":false}}
