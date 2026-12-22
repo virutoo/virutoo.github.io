@@ -39,7 +39,12 @@ export async function get(path, request = fetch, sleep = wait) {
     let r;
     try {
       r = await request(base + path, {
-        headers: { Accept: "application/vnd.github+json" },
+        headers: {
+          Accept: "application/vnd.github+json",
+          ...(process.env.PUBLIC_API_TOKEN
+            ? { Authorization: "Bearer " + process.env.PUBLIC_API_TOKEN }
+            : {}),
+        },
         redirect: "error",
         signal: AbortSignal.timeout(15000),
       });
@@ -49,17 +54,35 @@ export async function get(path, request = fetch, sleep = wait) {
       continue;
     }
     if (r.ok) return r.json();
-    const after = Number(r.headers?.get("retry-after")) || 0;
+    const hint = r.headers?.get("retry-after");
+    const after = hint
+      ? /^\d+$/.test(hint)
+        ? Number(hint)
+        : (Date.parse(hint) - Date.now()) / 1000
+      : 0;
     const reset =
       r.headers?.get("x-ratelimit-remaining") === "0"
-        ? Number(r.headers.get("x-ratelimit-reset")) - Date.now() / 1000
+        ? Math.ceil(
+            Number(r.headers.get("x-ratelimit-reset") || Infinity) -
+              Date.now() / 1000,
+          ) + 1
         : 0;
     const delay = Math.max(after, reset, 2 ** n);
     if (
-      n === 2 ||
-      delay > 15 ||
-      ![403, 429, 500, 502, 503, 504].includes(r.status)
+      !Number.isFinite(delay) ||
+      (r.status === 403 && !hint && !reset) ||
+      delay > 15
     )
+      throw Error(
+        path +
+          " HTTP " +
+          r.status +
+          " — request deferred, preserving snapshot. " +
+          (Number.isFinite(delay) && delay > 15
+            ? "Wait at least " + Math.ceil(delay) + " seconds."
+            : "Check API permissions or rate limits."),
+      );
+    if (n === 2 || ![403, 429, 500, 502, 503, 504].includes(r.status))
       throw Error(path + " HTTP " + r.status + " — keeping previous snapshot");
     await sleep(delay * 1000);
   }

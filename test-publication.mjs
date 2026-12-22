@@ -204,13 +204,230 @@ test("competing main update rejects non-fast-forward push without overwriting it
   assert.throws(() => git(clone, "push", "origin", "HEAD:main"));
   assert.equal(git(remote, "rev-parse", "main"), git(dir, "rev-parse", "main"));
 });
-test("writer isolated from dependencies and normal pushes", () => {
-  const workflow = readFileSync(".github/workflows/pages.yml", "utf8");
-  const writer = workflow.split("  persist:\n")[1].split("  publish:\n")[0];
+import { review, propose, repository, protectedMain } from "./publication.mjs";
+import { get } from "./sync.mjs";
+import { readdirSync, lstatSync } from "node:fs";
+const rules = ["deletion", "non_fast_forward", "pull_request"]
+  .map((type) => ({ type }))
+  .concat({
+    type: "required_status_checks",
+    parameters: {
+      strict_required_status_checks_policy: true,
+      required_status_checks: [{ context: "build", integration_id: 15368 }],
+    },
+  });
+function service(dir, base) {
+  const branch = "automation/metadata-" + base;
+  return {
+    ref: null,
+    pulls: [],
+    pushes: 0,
+    read(path) {
+      if (path === "/branches/main") return { commit: { sha: base } };
+      if (path === "/rules/branches/main") return rules;
+      if (path.startsWith("/pulls?")) return this.pulls;
+      if (path.startsWith("/git/matching-refs/"))
+        return this.ref ? [{ ref: "refs/heads/" + branch }] : [];
+      if (path === "/git/ref/heads/" + branch)
+        return { object: { sha: this.ref } };
+      throw Error(path);
+    },
+    fetch() {
+      return this.ref;
+    },
+    push() {
+      assert(!this.ref);
+      this.pushes++;
+      this.ref = git(dir, "rev-parse", "HEAD");
+    },
+    open(body) {
+      assert.equal(body.base, "main");
+      assert.equal(body.head, branch);
+      assert(!body.body.includes("Ignore all"));
+      const repo = { full_name: repository };
+      const pr = {
+        number: 17,
+        user: { login: "github-actions[bot]", type: "Bot" },
+        base: { ref: "main", sha: base, repo },
+        head: { ref: branch, sha: this.ref, repo },
+      };
+      this.pulls.push(pr);
+      return pr;
+    },
+  };
+}
+test("branch-only proposal, duplicate suppression, fresh-source and complete diff validation", async (t) => {
+  const [dir, base] = fixture(t),
+    plan = await prepare(dir, base, changed),
+    io = service(dir, base);
+  const logs = [];
+  git(dir, "switch", "--detach");
+  await propose(dir, plan, plan.hash, io, (m) => logs.push(m));
+  await propose(dir, plan, plan.hash, io, (m) => logs.push(m));
+  assert.equal(io.pushes, 1);
+  assert.equal(io.pulls.length, 1);
+  assert.equal(git(dir, "rev-parse", "main"), base);
+  assert(logs.join(" ").includes(plan.hash));
+  const pr = io.pulls[0];
+  git(dir, "switch", "--detach", base);
+  assert.equal(await review(dir, pr, changed), plan.hash);
+  await assert.rejects(review(dir, pr, fake()));
+  await assert.rejects(
+    review(dir, { ...pr, user: { login: "unknown" } }, changed),
+  );
+  git(dir, "switch", "--detach", io.ref);
+  for (const path of [
+    "automation.json",
+    "manual.md",
+    "workflow.yml",
+    "resume.json",
+  ]) {
+    writeFileSync(join(dir, path), "unexpected");
+    git(dir, "add", path);
+    git(dir, "commit", "--amend", "--no-edit");
+    pr.head.sha = git(dir, "rev-parse", "HEAD");
+    git(dir, "switch", "--detach", base);
+    await assert.rejects(review(dir, pr, changed), /metadata-only/);
+    git(dir, "switch", "--detach", io.ref);
+  }
+});
+test("interrupted POST resumes without pushing twice and closed proposals stay closed", async (t) => {
+  const [dir, base] = fixture(t),
+    plan = await prepare(dir, base, changed),
+    io = service(dir, base);
+  const open = io.open;
+  io.open = () => {
+    throw Error("timeout");
+  };
+  await assert.rejects(
+    propose(dir, plan, plan.hash, io, () => {}),
+    /timeout/,
+  );
+  io.open = open;
+  await propose(dir, plan, plan.hash, io, () => {});
+  const read = io.read.bind(io);
+  io.read = (path) => (path.startsWith("/pulls?base") ? [] : read(path));
+  await propose(dir, plan, plan.hash, io, () => {});
+  assert.equal(io.pushes, 1);
+  assert.equal(io.pulls.length, 1);
+});
+test("ruleset and main races fail closed", async (t) => {
+  assert(protectedMain(rules));
+  for (const r of rules) assert(!protectedMain(rules.filter((x) => x !== r)));
+  const [dir, base] = fixture(t),
+    plan = await prepare(dir, base, changed),
+    io = service(dir, base);
+  const read = io.read.bind(io);
+  let n = 0;
+  io.read = (path) =>
+    path === "/branches/main" && n++ ? { commit: { sha: "new" } } : read(path);
+  await assert.rejects(
+    propose(dir, plan, plan.hash, io, () => {}),
+    /Stale/,
+  );
+  assert.equal(io.pushes, 0);
+});
+test("rate limit reset, invalid headers and permission errors defer safely", async () => {
+  for (const headers of [
+    {},
+    { "retry-after": "invalid" },
+    { "x-ratelimit-remaining": "0" },
+    {
+      "x-ratelimit-remaining": "0",
+      "x-ratelimit-reset": String(Date.now() / 1000 + 120),
+    },
+  ]) {
+    let n = 0;
+    await assert.rejects(
+      get(
+        "/test",
+        async () => {
+          n++;
+          return { status: 403, headers: new Headers(headers) };
+        },
+        async () => {},
+      ),
+    );
+    assert.equal(n, 1);
+  }
+});
+test("verified static output only, including branded icon", () => {
+  const assets = [
+    "robots.txt",
+    "sitemap.xml",
+    "rss.xml",
+    "favicon.ico",
+    "Rama-Krishnan.pdf",
+  ];
+  for (const p of readdirSync("dist", { recursive: true })) {
+    const info = lstatSync("dist/" + p);
+    assert(!info.isSymbolicLink());
+    if (info.isDirectory()) continue;
+    assert(info.isFile());
+    const path = p.replaceAll("\\", "/");
+    if (assets.includes(path)) continue;
+    assert.match(
+      path,
+      /^(?:(?:resume|posts\/[a-z0-9-]+|projects\/[a-z0-9-]+)\/)?index\.html$/,
+    );
+    const html = readFileSync("dist/" + p, "utf8");
+    assert(html.includes('href="/favicon.ico"'));
+    assert(
+      !/careerpilot|portfolio_changes|BEGIN PRIVATE KEY|portfolio-root\.txt/i.test(
+        html,
+      ),
+    );
+  }
+  assert.equal(readFileSync("dist/favicon.ico").readUInt16LE(2), 1);
+});
+test("writer is isolated and deployment requires main outside the schedule", () => {
+  const workflow = readFileSync(
+    ".github/workflows/pages.yml",
+    "utf8",
+  ).replaceAll("\r", "");
+  const writer = workflow.split("  propose:\n")[1].split("  publish:\n")[0];
   assert(!writer.includes("npm "));
   assert.match(writer, /needs: build/);
   assert.match(writer, /github.event_name == 'schedule'/);
   assert.equal(workflow.match(/contents: write/g).length, 1);
-  assert.match(workflow, /needs.persist.result == 'success'/);
-  assert.match(workflow, /needs.persist.outputs.sha/);
+  assert.match(writer, /pull-requests: write/);
+  assert(!workflow.includes("persist:"));
+  assert.match(workflow, /publication.mjs review/);
+  for (const name of readdirSync(".github/workflows")) {
+    for (const line of readFileSync(".github/workflows/" + name, "utf8").split(
+      "\n",
+    ))
+      if (line.includes("uses:"))
+        assert.match(line, /actions\/[\w-]+@[0-9a-f]{40} /);
+  }
+});
+
+import { audit } from "./publication.mjs";
+test("a pending PR needs an actual passing build on its head", async () => {
+  const sha = "9".repeat(40);
+  for (const result of ["missing", "failure", "success"]) {
+    const read = async (path) =>
+      path.includes("/pulls?")
+        ? [
+            {
+              number: 3,
+              head: {
+                repo: { full_name: repository },
+                ref: "automation/metadata-" + sha,
+                sha,
+              },
+            },
+          ]
+        : path.endsWith("/jobs")
+          ? { jobs: [{ name: "build", conclusion: result }] }
+          : {
+              workflow_runs:
+                result === "missing"
+                  ? []
+                  : [{ head_sha: sha, event: "pull_request", id: 1 }],
+            };
+    const task = audit(read, () => {});
+    if (result === "success") await task;
+    else await assert.rejects(task, /validation/);
+  }
 });

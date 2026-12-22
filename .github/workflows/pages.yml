@@ -19,19 +19,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
+      digest: ${{ steps.artifact.outputs.digest }}
       active: ${{ steps.plan.outputs.active }}
       changed: ${{ steps.plan.outputs.changed }}
       hash: ${{ steps.plan.outputs.hash }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check automated proposals against trusted base before running head code
+        if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'automation/') || github.event.pull_request.user.type == 'Bot')
+        env:
+          PUBLIC_API_TOKEN: ${{ github.token }}
+        run: node publication.mjs review
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
       - id: plan
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
         env:
+          PUBLIC_API_TOKEN: ${{ github.token }}
           PORTFOLIO_AUTOMATION: ${{ vars.PORTFOLIO_AUTOMATION }}
         run: node publication.mjs plan
       - run: npm ci
@@ -44,12 +57,14 @@ jobs:
           CHANGED: ${{ steps.plan.outputs.changed }}
         run: node publication.mjs verify
       - run: node publication.mjs marker
-      - uses: actions/upload-pages-artifact@v5
-        if: github.event_name != 'schedule' || steps.plan.outputs.active == 'true'
+      - id: artifact
+        run: echo "digest=$(cat dist/metadata-revision.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         with:
           path: dist
 
-  persist:
+  propose:
     needs: build
     if: >-
       github.event_name == 'schedule' && github.ref == 'refs/heads/main' &&
@@ -59,32 +74,27 @@ jobs:
     timeout-minutes: 8
     permissions:
       contents: write
+      pull-requests: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
-      - id: save
-        name: Independently verify and commit only the tested public metadata
+      - name: Revalidate and propose tested metadata for owner review
         env:
+          PUBLIC_API_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
           PORTFOLIO_AUTOMATION: ${{ vars.PORTFOLIO_AUTOMATION }}
           TESTED_HASH: ${{ needs.build.outputs.hash }}
-        run: node publication.mjs persist
-    outputs:
-      sha: ${{ steps.save.outputs.sha }}
+        run: node publication.mjs propose
 
   publish:
-    needs: [build, persist]
+    needs: build
     if: >-
-      always() && !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'schedule' && vars.PORTFOLIO_AUTOMATION == 'approved' &&
-        needs.build.outputs.active == 'true' &&
-        ((needs.build.outputs.changed == 'true' && needs.persist.result == 'success') ||
-         (needs.build.outputs.changed == 'false' && needs.persist.result == 'skipped'))))
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -98,9 +108,21 @@ jobs:
       - name: Refuse a stale deployment
         env:
           GH_TOKEN: ${{ github.token }}
-          EXPECTED: ${{ needs.persist.outputs.sha || github.sha }}
+          EXPECTED: ${{ github.sha }}
         run: |
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$EXPECTED"
           echo "Deploying tested artifact for $EXPECTED" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/deploy-pages@v5
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         id: deploy
+      - name: Confirm the live metadata marker after deployment
+        env:
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          for attempt in {1..8}; do
+            if [ "$(curl -fsS --max-time 12 "https://virutoo.github.io/metadata-revision.txt?rev=$GITHUB_SHA")" = "$DIGEST" ]; then
+              echo "Verified live metadata for $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
