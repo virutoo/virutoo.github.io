@@ -8,7 +8,7 @@ const {title,description}=Astro.props
 
 .skip{position:absolute;top:8px;transform:translateY(-160%);background:#090f18;padding:8px 16px}
 .skip:focus{transform:none}
-a:focus-visible{outline:3px solid #55ecd2;outline-offset:4px;border-radius:4px}
+:is(a,button,input,select):focus-visible{outline:3px solid #55ecd2;outline-offset:4px;border-radius:4px}
 nav a,.actions a,footer a{display:inline-flex;align-items:center;min-height:44px}
 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin-top:28px}
 .actions .button{margin:0}
@@ -24,5 +24,9 @@ article{overflow-wrap:anywhere}
   article{margin:36px auto;font-size:18px}
   .post{min-height:88px;gap:12px}
 }
-</style></head>
-<body><a class="skip" href="#main">Skip to content</a><header><a href="/"><strong><em>RK</em> / virutoo</strong></a><nav><a href="/#projects">Projects</a><a href="/#blog">Blog</a><a href="/#about">About</a><a href="https://github.com/virutoo">GitHub ↗</a></nav></header><main id="main" tabindex="-1"><slot/></main><footer>Rama Krishnan · Cybersecurity &amp; software<a href="https://github.com/virutoo">Find me on GitHub ↗</a></footer></body></html>
+.case{margin-top:16px;font-size:14px;color:#bdcddf}
+button,input,select{font:inherit;background:#111e2c;min-height:44px;border:1px solid #72869d;color:inherit;border-radius:6px;padding:8px 12px;max-width:100%}
+button{cursor:pointer}
+[hidden]{display:none!important}
+</style><link rel="alternate" type="application/rss+xml" title="Engineering notes" href="/rss.xml"/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={"https://virutoo.github.io"+Astro.url.pathname}/></head>
+<body><a class="skip" href="#main">Skip to content</a><header><a href="/"><strong><em>RK</em> / virutoo</strong></a><nav><a href="/#projects">Projects</a><a href="/#blog">Blog</a><a href="/#about">About</a><a href="/resume/">Résumé</a></nav></header><main id="main" tabindex="-1"><slot/></main><footer><a href="/rss.xml">RSS</a>Rama Krishnan · Cybersecurity &amp; software<a href="https://github.com/virutoo">Find me on GitHub ↗</a></footer></body></html>

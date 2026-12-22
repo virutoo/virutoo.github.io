@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://virutoo.github.io/sitemap.xml

@@ -1,0 +1,19 @@
+---
+import Layout from '../../Layout.astro'
+import {projects} from '../../projects.js'
+export function getStaticPaths(){
+ return projects.map(p=>({params:{slug:p.slug},props:{p}}))
+}
+const {p}=Astro.props
+---
+<Layout title={p.name} description={p.summary}>
+<article>
+<a href="/#projects">← All projects</a>
+<h1>{p.name}</h1><small>{p.tech}</small>
+<h2>{p.question}</h2><p>{p.problem}</p>
+<h2>How it works</h2><p>{p.design}</p>
+<h2>Design tradeoff</h2><p>{p.limit}</p>
+<h2>Try it yourself</h2><p>{p.example}</p>
+<div class="actions"><a href={p.repo}>Source code ↗</a><a href={p.repo+'/releases/tag/'+p.tag}>Release {p.tag} ↗</a></div>
+{p.note && <a href={'/posts/'+p.note+'/'}>Read the engineering note →</a>}
+</article></Layout>

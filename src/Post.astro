@@ -1,5 +1,5 @@
 ---
 import Layout from './Layout.astro'
-const {frontmatter:p}=Astro.props
+const {frontmatter:p,headings}=Astro.props
 ---
-<Layout {...p}><article><a href="/#blog">← Engineering notes</a><h1>{p.title}</h1><small>{p.category} · {p.date}</small><slot/></article></Layout>
+<Layout {...p}><article><a href="/#blog">← Engineering notes</a><h1>{p.title}</h1><small>{p.category} · {p.date}</small><aside><h2>On this page</h2>{headings.filter(h=>h.depth===2).map(h=><div><a href={"#"+h.slug}>{h.text}</a></div>)}</aside><slot/></article></Layout>

@@ -1,16 +1,14 @@
 ---
+import Filter from '../Filter.astro'
+import {projects} from '../projects.js'
 const angles=Array.from({length:86},(_,i)=>i*Math.PI/43)
 import Layout from '../Layout.astro'
-const posts=Object.values(import.meta.glob('./posts/*.md',{eager:true})).sort((a,b)=>b.frontmatter.date.localeCompare(a.frontmatter.date))
-const projects=[
-['Identity security','AD Attack Path Analyzer','Explore how accounts, groups and permissions connect in Active Directory with an interactive graph.','Python · NetworkX · React','ad-attack-path-analyzer'],
-['Security reviews','RedPilot AI','Follow a fictional security finding from the review summary to the team responsible for the next step.','Python · Streamlit','redpilot-ai'],
-['Learning tools','CEH v13 Exam Simulator','Load your own JSON question bank into a browser-based simulator for focused study sessions.','Python · JavaScript · JSON','ceh-v13-exam-simulator']]
+import {posts,minutes} from '../notes.js'
 ---
 <Layout title="Cybersecurity projects and blog" description="Rama Krishnan’s projects and engineering notes on identity security, Python and software design.">
 <section class="hero"><div><small>● &nbsp; OPEN TO JUNIOR SECURITY ROLES</small><h1>Rama Krishnan<em>.</em></h1><p>I build cybersecurity tools and write about what I learn along the way, from mapping Active Directory permissions to building an offline study app.</p><div class="actions"><a class="button" href="#projects">View projects ↓</a><a href="#blog">Read the blog →</a></div></div>
 <svg viewBox="-210 -185 420 370" aria-hidden="true"><defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle r="1" cx="2" cy="2" fill="#304355"/></pattern></defs><rect x="-210" y="-185" width="420" height="370" fill="url(#grid)"/>
 {angles.map((a,i) => <ellipse cx={112*Math.cos(a)} cy={82*Math.sin(a)+32*Math.sin(2*a)} rx="56" ry={35+20*Math.cos(3*a)} transform={'rotate('+(i*360/86+35)+' '+112*Math.cos(a)+' '+(82*Math.sin(a)+32*Math.sin(2*a))+')'} fill="#0a1724" stroke={'hsl('+(173+32*Math.sin(a))+',85%,65%)'} stroke-width="1.2"/>)}</svg></section>
-<section id="projects"><h2>Selected projects</h2><div class="cards">{projects.map(([type,name,desc,tech,slug])=><a href={'https://github.com/virutoo/'+slug}><div class="row"><small>{type.toUpperCase()}</small>↗</div><h3>{name}</h3><p>{desc}</p><b>{tech}</b></a>)}</div></section>
-<section id="blog"><h2>Engineering notes</h2>{posts.map(p=><a class="row post" href={p.url.replace(/\/?$/, '/')}><div><small>{p.frontmatter.category} · {p.frontmatter.date}</small><br/>{p.frontmatter.title}</div><em>→</em></a>)}</section>
-<section id="about"><h2>About me</h2><p>I studied mechanical engineering and am preparing for CEH v13. I’m interested in junior penetration testing roles, especially in web and identity security.</p><p>I use Python and FastAPI for backend work, NetworkX for graph analysis and pytest for automated checks. My lab toolkit includes Kali Linux, Wireshark and Burp Suite Professional.</p></section></Layout>
+<section id="projects"><h2>Selected projects</h2><div class="cards">{projects.map(({type,name,summary:desc,tech,slug,tag})=><a href={'/projects/'+slug+'/'}><div class="row"><small>{type.toUpperCase()}</small>→</div><h3>{name}</h3><p>{desc}</p><b>{tech}</b><span class="case">Case study · {tag}</span></a>)}</div></section>
+<section id="blog"><h2>Engineering notes</h2><Filter posts={posts}/>{posts.map(p=><a data-topic={p.frontmatter.category} data-title={p.frontmatter.title} class="row post" href={p.url.replace(/\/?$/, '/')}><div><small>{p.frontmatter.category} · {p.frontmatter.date} · {minutes(p.rawContent())} min read</small><br/>{p.frontmatter.title}</div><em>→</em></a>)}</section>
+<section id="about"><h2>About me</h2><p>I studied mechanical engineering and am preparing for CEH v13. I’m interested in junior penetration testing roles, especially in web and identity security.</p><p>I use Python and FastAPI for backend work, NetworkX for graph analysis and pytest for automated checks. My lab toolkit includes Kali Linux, Wireshark and Burp Suite Professional.</p><a href="/resume/" class="button">View résumé →</a></section></Layout>

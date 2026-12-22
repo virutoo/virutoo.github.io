@@ -1,0 +1,32 @@
+---
+const {posts}=Astro.props
+---
+<div id="filters" hidden>
+<label>Search titles <input type="search" id="query"/></label>
+<label>Topic <select id="topic"><option value="">All topics</option>
+{[...new Set(posts.map(p=>p.frontmatter.category))].map(c=><option>{c}</option>)}</select></label>
+<button id="reset">Clear</button>
+<span role="status"></span>
+</div>
+<script is:inline>
+const filters=document.querySelector('#filters')
+const query=filters.querySelector('input'), topic=filters.querySelector('select')
+function filterNotes(){
+ let total=0
+ for(const entry of document.querySelectorAll('.post')){
+   entry.hidden=!!((topic.value && entry.dataset.topic!==topic.value) ||
+    !entry.dataset.title.toLowerCase().includes(query.value.trim().toLowerCase()))
+   if(!entry.hidden) total++
+ }
+ filters.querySelector('span').textContent=total?total+' article'+(total===1?'':'s'):'No matches. Try another topic.'
+}
+filters.oninput=filterNotes
+filters.querySelector('button').onclick=()=>{query.value=topic.value='';filterNotes();query.focus()}
+filters.hidden=false
+window.addEventListener('pageshow', filterNotes)
+</script>
+<style>
+#filters{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin:24px 0}
+label{display:grid;gap:4px;min-width:0;font-size:16px}span{color:#afbed0;line-height:44px}
+@media(max-width:520px){label:first-child{width:100%}span{width:100%;line-height:1.5}}
+</style>
