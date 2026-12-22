@@ -1,0 +1,29 @@
+name: Review project releases
+on:
+  schedule:
+    - cron: '30 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node sync.mjs
+      - id: changes
+        run: |
+          git diff -- src/releases.json > releases.patch
+          if test -s releases.patch; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.changes.outputs.changed == 'true'
+        run: npm ci && npm test
+      - if: steps.changes.outputs.changed == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-update
+          path: releases.patch
