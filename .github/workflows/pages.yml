@@ -1,7 +1,4 @@
 name: Portfolio
-concurrency:
-  group: portfolio-${{ github.ref }}
-  cancel-in-progress: false
 on:
   push:
     branches: [main]
@@ -9,13 +6,22 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '15 4 * * 1'
+
+# Share the main queue with normal releases. Never cancel an active deploy.
+concurrency:
+  group: portfolio-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
+
 jobs:
   build:
-    outputs:
-      changed: ${{ steps.sync.outputs.changed }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      active: ${{ steps.plan.outputs.active }}
+      changed: ${{ steps.plan.outputs.changed }}
+      hash: ${{ steps.plan.outputs.hash }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -23,28 +29,78 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - id: sync
+      - id: plan
         if: github.event_name == 'schedule'
         env:
           PORTFOLIO_AUTOMATION: ${{ vars.PORTFOLIO_AUTOMATION }}
-        run: |
-          node sync.mjs --scheduled
-          if ! git diff --quiet -- src/metadata.json; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+        run: node publication.mjs plan
       - run: npm ci
       - run: npm test
+      - name: Check the exact candidate again after tests
+        if: steps.plan.outputs.active == 'true'
+        env:
+          PORTFOLIO_AUTOMATION: ${{ vars.PORTFOLIO_AUTOMATION }}
+          TESTED_HASH: ${{ steps.plan.outputs.hash }}
+          CHANGED: ${{ steps.plan.outputs.changed }}
+        run: node publication.mjs verify
+      - run: node publication.mjs marker
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'schedule' || steps.plan.outputs.active == 'true'
         with:
           path: dist
-  publish:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'schedule' || needs.build.outputs.changed == 'true')
+
+  persist:
     needs: build
+    if: >-
+      github.event_name == 'schedule' && github.ref == 'refs/heads/main' &&
+      vars.PORTFOLIO_AUTOMATION == 'approved' &&
+      needs.build.outputs.active == 'true' && needs.build.outputs.changed == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - id: save
+        name: Independently verify and commit only the tested public metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PORTFOLIO_AUTOMATION: ${{ vars.PORTFOLIO_AUTOMATION }}
+          TESTED_HASH: ${{ needs.build.outputs.hash }}
+        run: node publication.mjs persist
+    outputs:
+      sha: ${{ steps.save.outputs.sha }}
+
+  publish:
+    needs: [build, persist]
+    if: >-
+      always() && !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'schedule' && vars.PORTFOLIO_AUTOMATION == 'approved' &&
+        needs.build.outputs.active == 'true' &&
+        ((needs.build.outputs.changed == 'true' && needs.persist.result == 'success') ||
+         (needs.build.outputs.changed == 'false' && needs.persist.result == 'skipped'))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - name: Refuse a stale deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ needs.persist.outputs.sha || github.sha }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$EXPECTED"
+          echo "Deploying tested artifact for $EXPECTED" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/deploy-pages@v5
         id: deploy
