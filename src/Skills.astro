@@ -1,0 +1,11 @@
+---
+import Icon from './Icon.astro'
+const items=[
+['globe','Web application security','Learning','I’m studying how web applications handle requests and enforce access.'],
+['nodes','Identity and directory security','Project','I model group membership and inherited access in offline directory graphs.'],
+['terminal','Networking and Linux','Lab','I use Kali Linux and Wireshark to study traffic in a lab environment.'],
+['shield','Security tools','Lab','My lab toolkit includes Burp Suite Professional for examining web requests.'],
+['code','Python and software engineering','Project','I build FastAPI backends and React interfaces, with pytest for automated checks.'],
+['lock','Secure development','Project','I separate private inputs from application code and validate local data before use.']]
+---
+<div class="grid skills">{items.map(([icon,title,type,desc])=><div class="panel"><div class="row"><Icon name={icon} size={25}/><small>{type}</small></div><h3>{title}</h3><p>{desc}</p></div>)}</div>

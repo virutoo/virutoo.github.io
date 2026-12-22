@@ -1,0 +1,7 @@
+---
+import {posts,minutes} from './notes.js'
+import Filter from './Filter.astro'
+import Icon from './Icon.astro'
+---
+<Filter posts={posts}/>
+{posts.map((p,i)=><a data-title={p.frontmatter.title+' '+(p.frontmatter.category==='IDENTITY'?'Active Directory groups':'Python JSON')} data-topic={p.frontmatter.category} href={p.url.replace(/\/?$/, '/')} class="post row"><div><small>{i===0?'Featured · ':''}{p.frontmatter.category} · <time datetime={p.frontmatter.date}>{p.frontmatter.date}</time> · {minutes(p.rawContent())} min read</small><h3>{p.frontmatter.title}</h3><p>{p.frontmatter.description}</p><div class="stack">{(p.frontmatter.category==='IDENTITY'?['Active Directory','Group membership']:['Python','JSON']).map(t=><span>{t}</span>)}</div></div><Icon name="arrow" size={23}/></a>)}

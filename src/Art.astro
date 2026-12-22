@@ -1,0 +1,20 @@
+---
+const {index:i}=Astro.props
+const dots=[[80,65],[120,31],[133,106],[222,27],[252,78],[195,108]]
+---
+<svg class={'art tone'+i} viewBox="0 0 340 140" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" aria-hidden="true">
+<defs><pattern id={'dots'+i} width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".75" fill="currentColor" stroke="none" opacity=".32"/></pattern></defs>
+<rect width="340" height="140" fill={'url(#dots'+i+')'} stroke="none"/>
+<g opacity=".4" stroke-width=".75"><path d="M0 90h48l23-23h49M0 97h54l16-16h34m236-40h-52l-20 20h-66m138-12h-49l-26 26h-44"/><circle cx="48" cy="90" r="3"/><circle cx="288" cy="41" r="3"/></g>
+{i===0?<g>
+<path d="M80 65 120 31 170 68 222 27 252 78 195 108 133 106 80 65 170 68 252 78M133 106 170 68 195 108" opacity=".8"/>
+{dots.map(([x,y])=><g><circle cx={x} cy={y} r="10" fill="#0b2532"/><circle cx={x} cy={y} r="3.5" fill="currentColor"/></g>)}
+<path d="M170 39 195 53v29l-25 15-25-15V53Z" fill="#10353c" stroke-width="2"/>
+<circle cx="170" cy="62" r="5"/><path d="M160 78v-4q10-10 20 0v4z"/>
+</g>:i===1?<g>
+{[0,1,2].map(n=><g transform={'translate('+(98+14*n)+' '+(38-9*n)+')'}><rect width="124" height="84" rx="6" fill="#101f39"/><path d="M0 16h124M10 8h4m4 0h4m4 0h4M12 31h34m-34 11h28m-28 11h39" opacity=".7"/></g>)}
+<path d="M186 83V66h9v17zm17 0V54h9v29zm17 0V44h9v39z" fill="currentColor" fill-opacity=".32"/>
+<circle cx="242" cy="94" r="22" fill="#112e4c"/><path d="m232 94 7 7 13-15" stroke-width="3" stroke-linecap="round"/>
+</g>:<g><path d="M93 49v54l77 18 77-18V49M170 55v66"/><path d="M170 47Q143 27 101 33v61q42-4 69 16 28-20 69-16V33q-42-6-69 14Z" fill="#201f41"/><path d="M170 47v62m-55-60 37 7m-37 6 37 7m-37 6 25 5m47-23 37-8m-37 21 37-8" opacity=".8"/>
+<circle cx="229" cy="91" r="21" fill="#272751"/><path d="m219 91 7 7 13-15" stroke-width="3" stroke-linecap="round"/></g>}
+</svg>

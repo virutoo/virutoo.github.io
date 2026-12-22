@@ -1,16 +1,26 @@
 ---
-import contributions from '../contributions.json'
-import Filter from '../Filter.astro'
-import {projects} from '../projects.js'
-const angles=Array.from({length:86},(_,i)=>i*Math.PI/43)
 import Layout from '../Layout.astro'
-import {posts,minutes} from '../notes.js'
+import contributions from '../contributions.json'
+import Icon from '../Icon.astro'
+import Cards from '../Cards.astro'
+import Skills from '../Skills.astro'
+import Notes from '../Notes.astro'
 ---
-<Layout title="Cybersecurity projects and blog" description="Rama Krishnan’s projects and engineering notes on identity security, Python and software design.">
-<section class="hero"><div><small>● &nbsp; OPEN TO JUNIOR SECURITY ROLES</small><h1>Rama Krishnan<em>.</em></h1><p>I build cybersecurity tools and write about what I learn along the way, from mapping Active Directory permissions to building an offline study app.</p><div class="actions"><a class="button" href="#projects">View projects ↓</a><a href="#blog">Read the blog →</a></div></div>
-<svg viewBox="-210 -185 420 370" aria-hidden="true"><defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle r="1" cx="2" cy="2" fill="#304355"/></pattern></defs><rect x="-210" y="-185" width="420" height="370" fill="url(#grid)"/>
-{angles.map((a,i) => <ellipse cx={112*Math.cos(a)} cy={82*Math.sin(a)+32*Math.sin(2*a)} rx="56" ry={35+20*Math.cos(3*a)} transform={'rotate('+(i*360/86+35)+' '+112*Math.cos(a)+' '+(82*Math.sin(a)+32*Math.sin(2*a))+')'} fill="#0a1724" stroke={'hsl('+(173+32*Math.sin(a))+',85%,65%)'} stroke-width="1.2"/>)}</svg></section>
-<section id="projects"><h2>Selected projects</h2><div class="cards">{projects.map(({type,name,summary:desc,tech,slug,tag})=><a href={'/projects/'+slug+'/'}><div class="row"><small>{type.toUpperCase()}</small>→</div><h3>{name}</h3><p>{desc}</p><b>{tech}</b><span class="case">Case study · {tag}</span></a>)}</div></section>
-{contributions.length>0 && <section id="contributions"><h2>Open source contributions</h2>{contributions.map(({url,kinds})=><a class="row post" href={url}>{kinds.join(' · ')} · {url.split('/').slice(3,5).join('/')} ↗</a>)}</section>}
-<section id="blog"><h2>Engineering notes</h2><Filter posts={posts}/>{posts.map(p=><a data-topic={p.frontmatter.category} data-title={p.frontmatter.title} class="row post" href={p.url.replace(/\/?$/, '/')}><div><small>{p.frontmatter.category} · {p.frontmatter.date} · {minutes(p.rawContent())} min read</small><br/>{p.frontmatter.title}</div><em>→</em></a>)}</section>
-<section id="about"><h2>About me</h2><p>I studied mechanical engineering and am preparing for CEH v13. I’m interested in junior penetration testing roles, especially in web and identity security.</p><p>I use Python and FastAPI for backend work, NetworkX for graph analysis and pytest for automated checks. My lab toolkit includes Kali Linux, Wireshark and Burp Suite Professional.</p><a href="/resume/" class="button">View résumé →</a></section></Layout>
+<Layout title="Cybersecurity projects and writing" description="Rama Krishnan’s portfolio of identity security tools, offline learning software and engineering notes.">
+<section class="hero">
+<div><div class="status"><span></span>Open to junior security roles</div>
+<h1>Rama Krishnan<em>.</em></h1>
+<div class="role">Aspiring Penetration Tester</div>
+<p>I build cybersecurity tools and write about what I learn, from tracing access in Active Directory to designing software that keeps study data private.</p>
+<div class="actions"><a class="button" href="#projects">Explore Projects <Icon name="arrow"/></a><a class="outline" href="/resume/"><Icon name="doc"/>View Résumé</a></div>
+<a class="social" href="https://github.com/virutoo"><Icon name="github"/>GitHub <Icon name="external" size={15}/></a>
+</div>
+<div class="world"><img src="/network.webp" srcset="/network-small.webp 760w, /network.webp 1450w" sizes="(max-width:700px) 92vw, 48vw" fetchpriority="high" width="1450" height="1155" alt=""/></div>
+</section>
+<section id="projects"><div class="heading"><div><small class="label">01 / Portfolio</small><h2>Featured projects</h2></div><a href="https://github.com/virutoo?tab=repositories">All repositories <Icon name="external"/></a></div><Cards/></section>
+<section id="skills"><small class="label">02 / Skills</small><h2>Technical expertise</h2><Skills/></section>
+{contributions.length>0 && <section id="contributions"><h2>Open source contributions</h2>{contributions.map(({url,kinds})=><a class="row" href={url}>{kinds.join(' · ')} · {url.split('/').slice(3,5).join('/')} ↗</a>)}</section>}
+<section id="blog"><div class="heading"><div><small class="label">03 / Field notes</small><h2>Research & writing</h2></div><a href="/writing/">Writing hub <Icon name="arrow"/></a></div><Notes/></section>
+<section id="about"><small class="label">04 / Background</small><h2>From mechanics to cybersecurity</h2><p>I studied mechanical engineering and am preparing for CEH v13. I’m interested in junior penetration testing roles, especially in web and identity security.</p><div class="actions"><a href="/about/">About me <Icon name="arrow"/></a><a href="/about/#roadmap">Learning roadmap</a><a href="/resume/">Résumé</a></div></section>
+<section id="contact"><small class="label">05 / Contact</small><h2>Get in touch</h2><p>For a question about a project, open an issue in its GitHub repository. Keep sensitive details out of public issues.</p><div class="actions"><a class="button" href="https://github.com/virutoo"><Icon name="github"/>GitHub profile</a><a href="/recruiters/">For recruiters <Icon name="arrow"/></a></div></section>
+</Layout>

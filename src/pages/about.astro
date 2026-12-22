@@ -1,0 +1,20 @@
+---
+import Layout from '../Layout.astro'
+import Skills from '../Skills.astro'
+import {projects} from '../projects.js'
+import {cases} from '../cases.js'
+---
+<Layout title="About and learning roadmap" description="Rama Krishnan’s transition from mechanical engineering to cybersecurity, public software milestones and current learning goals.">
+<section><small class="label">About me</small><h1>Rama Krishnan</h1>
+<p>I studied mechanical engineering and moved into cybersecurity through lab practice and software projects. I’m drawn to questions about access, especially how a permission reaches someone through a chain of groups.</p>
+<p>My lab toolkit includes Kali Linux, Wireshark and Burp Suite Professional. I’m preparing for CEH v13 and looking for junior penetration testing roles.</p>
+<div class="actions"><a class="button" href="/resume/">View résumé</a><a href="#roadmap">Learning roadmap ↓</a></div></section>
+<section><h2>Technical expertise</h2><Skills/></section>
+<section><h2>Public milestones</h2>
+<ol class="timeline">{[2,1,0].map(i=><li><time datetime={cases[i].date}>{cases[i].date}</time><a href={'/projects/'+projects[i].slug+'/'}>{projects[i].name}</a> · Open-source release</li>)}
+<li><time datetime="2026-12-22">2026-12-22</time><a href="/writing/">Published two engineering notes</a></li></ol></section>
+<section id="roadmap"><h2>Learning roadmap</h2><div class="grid">
+<div class="panel"><small>Completed</small><h3>Engineering foundation</h3><p>BE in Mechanical Engineering and three open-source projects spanning identity, review workflows and learning software.</p></div>
+<div class="panel"><small>In progress</small><h3>CEH v13 preparation</h3><p>Study and lab practice with Linux, web requests and network traffic. Certification is still a goal.</p></div>
+<div class="panel"><small>Next</small><h3>Web and identity security</h3><p>I want to deepen my understanding of authorization and write clearer explanations of access decisions.</p></div></div></section>
+</Layout>

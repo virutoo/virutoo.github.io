@@ -1,0 +1,17 @@
+---
+const {name,size=19}=Astro.props
+const paths={
+ arrow:'M4 12h16m-7-7 7 7-7 7',external:'M5 19 19 5M6 5h13v13',
+ doc:'M6 2h8l5 5v15H5V2h1m8 0v6h5M9 12h6m-6 4h6',
+ lock:'M5 10h14v11H5zm3 0V7a4 4 0 0 1 8 0v3m-4 4v3',
+ code:'m7 6-6 6 6 6m10-12 6 6-6 6M14 3 10 21',
+ nodes:'M9 5a3 3 0 1 0 6 0 3 3 0 0 0-6 0M1 18a3 3 0 1 0 6 0 3 3 0 0 0-6 0m16 0a3 3 0 1 0 6 0 3 3 0 0 0-6 0M5 15l5-7m4 0 5 7M7 18h10',
+ shield:'M12 2 3 6v6c0 5 5 9 9 10 4-1 9-5 9-10V6zM8 12l3 3 5-6',
+ globe:'M2 12a10 10 0 1 0 20 0 10 10 0 0 0-20 0m0 0h20M12 2q-9 10 0 20 9-10 0-20',
+ terminal:'M4 5h16v14H4zM8 9l3 3-3 3m5 0h3',menu:'M3 6h18M3 12h18M3 18h18',
+ book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+ github:'M9 21v-3c-4 1-4-2-6-2m12 5v-4q0-1-1-2c4 0 7-2 7-6q0-2-2-4 .5-2 0-3-2 0-4 2-3-1-6 0-2-2-4-2-.5 1 0 3-2 2-2 4c0 4 3 6 7 6q-1 1-1 2',
+ download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'
+}
+---
+<svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d={paths[name]}/></svg>

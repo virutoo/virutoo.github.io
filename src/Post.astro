@@ -1,5 +1,22 @@
 ---
 import Layout from './Layout.astro'
+import {posts,minutes} from './notes.js'
 const {frontmatter:p,headings}=Astro.props
+const item=posts.find(n=>n.frontmatter.title===p.title)
 ---
-<Layout {...p}><article><a href="/#blog">← Engineering notes</a><h1>{p.title}</h1><small>{p.category} · {p.date}</small><aside><h2>On this page</h2>{headings.filter(h=>h.depth===2).map(h=><div><a href={"#"+h.slug}>{h.text}</a></div>)}</aside><slot/></article></Layout>
+<Layout {...p}><article><a href="/writing/">← Research & writing</a><h1>{p.title}</h1>
+<small>{p.category} · {minutes(item.rawContent())} min read</small>
+<p>By <a href="/about/">Rama Krishnan</a> · Published <time datetime={p.date}>{p.date}</time>{p.updated && <> · Updated <time datetime={p.updated}>{p.updated}</time></>}</p>
+<aside><h2>On this page</h2>{headings.filter(h=>h.depth===2).map(h=><div><a href={'#'+h.slug}>{h.text}</a></div>)}</aside><slot/>
+<h2>Related reading</h2>
+{posts.filter(n=>n!==item).map(n=><a href={n.url.replace(/\/?$/, '/')}>{n.frontmatter.title} →</a>)}
+<div><a href="/rss.xml">RSS feed</a></div></article>
+<script is:inline>
+document.querySelectorAll('article pre').forEach((block,i)=>{
+ block.tabIndex=0;block.setAttribute('aria-label','Code sample '+(i+1))
+ const button=document.createElement('button')
+ button.textContent='Copy code';button.setAttribute('aria-live','polite')
+ button.onclick=async()=>{try{await navigator.clipboard.writeText(block.textContent);button.textContent='Copied'}catch{block.focus();button.textContent='Select code to copy manually'}}
+ block.before(button)
+})
+</script></Layout>
