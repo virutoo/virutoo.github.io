@@ -20,5 +20,5 @@
     "redpilot-ai",
     "ceh-v13-exam-simulator"
   ],
-  "production": false
+  "production": true
 }
