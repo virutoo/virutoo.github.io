@@ -1,0 +1,23 @@
+name: Portfolio health
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node health.mjs
+      - if: always()
+        run: npm outdated || test $? = 1
+      - if: always()
+        run: npm audit --audit-level=high

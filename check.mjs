@@ -33,9 +33,10 @@ for(const path of paths){
 }
 
 import {refresh} from './sync.mjs'
-const mock=async()=>({ok:true,json:async()=>[
- {tag_name:'v2.0.0-alpha',prerelease:true,published_at:'2026-03'},
- {tag_name:'v1.0.0',published_at:'2026-01'},
- {tag_name:'v3.0.0',draft:true,published_at:'2026-04'}]})
+const mock=async url=>{
+ const repo=url.split('/releases?')[0]
+ const rows=[['v2.0.0-alpha',true,false],['v1.0.0',false,false],['v3.0.0',false,true]]
+ return {ok:true,json:async()=>rows.map(([tag_name,prerelease,draft],i)=>({tag_name,prerelease,draft,id:i+1,published_at:i===1?'2026-01-01T00:00:00Z':'2026-02-01T00:00:00Z',url:repo+'/releases/'+(i+1),html_url:repo.replace('api.github.com/repos','github.com')+'/releases/tag/'+tag_name}))}
+}
 assert.deepEqual(await refresh({sample:'','redpilot-ai':''},mock),{sample:'v1.0.0','redpilot-ai':'v2.0.0-alpha'})
-await assert.rejects(refresh({sample:''},async()=>({ok:false,status:403})))
+await assert.rejects(refresh({sample:''},async()=>({ok:false,status:404})))
