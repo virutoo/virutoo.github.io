@@ -1,4 +1,5 @@
 ---
+import Profiles from './Profiles.astro'
 import Icon from './Icon.astro'
 import css from './design.css?raw'
 const {title,description,date,updated}=Astro.props
@@ -33,5 +34,5 @@ n.onclick=()=>toggle(false)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open')){toggle(false);m.focus()}})}
 </script>
 <main class="wrap" id="main" tabindex="-1"><slot/></main>
-<footer><div class="wrap bar"><span>© Rama Krishnan</span><nav aria-label="Footer"><a href="/#projects">Projects</a><a href="/#blog">Notes</a><a href="/#about">Career</a><a href="/#contact">Contact</a><a href="/rss.xml">RSS</a></nav></div></footer>
+<footer><div class="wrap bar"><span>© Rama Krishnan</span><nav aria-label="Footer"><a href="/#projects">Projects</a><a href="/#blog">Notes</a><a href="/#about">Career</a><a href="/#contact">Contact</a><a href="/rss.xml">RSS</a></nav><Profiles footer/></div></footer>
 </body></html>

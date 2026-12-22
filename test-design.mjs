@@ -15,6 +15,28 @@ const routes = [
   "projects/redpilot-ai/",
   "projects/ceh-v13-exam-simulator/",
 ];
+test("local responsive brand art and exact reviewed profile destinations", () => {
+  const home = read("index.html");
+  const hero = home.match(/<img [^>]*hood-768\.webp[^>]*>/)[0];
+  for (const attr of ['fetchpriority="high"', 'width="1536"', 'height="1024"', 'alt=""', 'sizes="'])
+    assert(hero.includes(attr));
+  assert(!hero.includes("lazy") && !home.includes("network.webp"));
+  for (const width of [480, 768, 1152, 1536]) {
+    const name = "hood-" + width + ".webp";
+    assert(hero.includes("/" + name + " " + width + "w"));
+    const file = readFileSync("dist/" + name);
+    assert.equal(file.toString("ascii", 8, 12), "WEBP");
+    assert(file.length < 125000);
+    for (const tag of ["EXIF", "XMP ", "ICCP"]) assert(!file.includes(tag));
+  }
+  for (const path of routes) {
+    const html = read(path + "index.html");
+    for (const [url, label] of [["https://www.linkedin.com/in/rama-krishnan-189231241/","LinkedIn"],["https://profile.hackthebox.com/profile/019ed518-2443-7197-ba47-7650a2488486","Hack The Box"]]) {
+      const count = html.split('href="' + url + '" rel="noreferrer" aria-label="' + label + '"').length - 1;
+      assert(count >= (path === "" ? 3 : ["about/", "recruiters/"].includes(path) ? 2 : 1), path + label);
+    }
+  }
+});
 const site = "https://virutoo.github.io/";
 test("reviewed routes, navigation, social metadata and public schema", () => {
   const titles = new Set();

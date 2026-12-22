@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro'
+const {footer=false}=Astro.props
+const profiles=[
+ ['github','GitHub','https://github.com/virutoo'],
+ ['linkedin','LinkedIn','https://www.linkedin.com/in/rama-krishnan-189231241/'],
+ ['htb','Hack The Box','https://profile.hackthebox.com/profile/019ed518-2443-7197-ba47-7650a2488486']
+]
+---
+<div class:list={['profiles',{compact:footer}]}>{profiles.map(([icon,label,href])=>
+  <a href={href} rel="noreferrer" aria-label={label} title={label}>
+    <Icon name={icon} size={18}/>{!footer && label}
+  </a>
+)}</div>

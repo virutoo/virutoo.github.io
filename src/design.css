@@ -232,28 +232,48 @@ section:last-child {
   padding: clamp(54px, 5vw, 78px) 0;
   isolation: isolate;
 }
-.world {
-  position: absolute;
-  width: 53%;
-  right: -3%;
-  z-index: -1;
-  pointer-events: none;
+.artwork {
+  position:absolute;
+  width:62%;
+  right:-5%;
+  z-index:-1;
+  pointer-events:none;
 }
-.world:before {
-  content: "";
-  position: absolute;
-  inset: -4% -3%;
-  background-image:
-    linear-gradient(#59b8de14 1px, transparent 1px),
-    linear-gradient(90deg, #59b8de14 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: radial-gradient(ellipse, black 30%, transparent 74%);
-  z-index: -1;
+.artwork::before {
+  content:"";
+  position:absolute;
+  inset:-7% 0;
+  mask-image:radial-gradient(ellipse 50% 50%,black 55%,transparent 100%);
+  background:radial-gradient(ellipse 43% 60% at 38% 48%, #0ba7be38, transparent),
+             radial-gradient(ellipse 43% 54% at 66% 55%, #8046ed38, transparent);
 }
-.world img {
-  width: 100%;
-  height: auto;
-  display: block;
+.artwork img {
+  display:block;
+  width:100%;
+  height:auto;
+  mask-image:radial-gradient(ellipse 48% 64% at 50% 49%, black 52%, #0009 72%, transparent 99%),
+             linear-gradient(transparent, black 11%, black 72%, transparent 99%);
+  mask-composite:intersect;
+}
+.profiles {
+  display:flex;
+  align-items:center;
+  gap:clamp(14px,1.8vw,26px);
+  flex-wrap:wrap;
+  margin-top:16px;
+}
+.profiles a {
+  font-size:15px;
+  color:#c3d4e6;
+  gap:7px;
+  min-height:44px;
+}
+.profiles a:hover, .profiles a:focus-visible {color:var(--mint)}
+.profiles.compact {margin:0;gap:5px}
+.compact a {width:40px;justify-content:center}
+footer .bar {flex-wrap:wrap;padding:16px 0}
+@media (max-width: 1020px){
+  footer .bar {justify-content:center;gap:12px 28px}
 }
 .status,
 small,
@@ -325,11 +345,7 @@ p {
   margin: 20px 0 0;
   text-wrap: pretty;
 }
-.social {
-  margin-top: 18px;
-  color: #bbcadc;
-  font-size: 15px;
-}
+
 h2 {
   font-size: clamp(30px, 3vw, 41px);
   margin: 8px 0 29px;
@@ -643,9 +659,8 @@ pre {
   .hero {
     grid-template-columns: 60% 40%;
   }
-  .world {
-    width: 45%;
-  }
+  .artwork {width:54%;right:-5%}
+  .hero p {max-width:min(37ch, 47vw)}
   .hero p {
     max-width: 40ch;
   }
@@ -702,12 +717,17 @@ pre {
     font-size: 16px;
     margin-top: 18px;
   }
-  .world {
-    position: relative;
-    align-self: center;
-    right: auto;
-    width: min(98%, 390px);
+  .artwork {
+    position:relative;
+    align-self:center;
+    right:auto;
+    width:min(110%,440px);
+    margin:0 -5%;
   }
+  .profiles {gap:14px;margin-top:8px}
+  .profiles a {font-size:14px;gap:5px}
+  .hero {padding:32px 0 5px}
+  .hero .actions{margin-top:18px}
   .hero .actions {
     gap: 8px;
     margin-top: 23px;
@@ -723,9 +743,7 @@ pre {
   .status {
     font-size: 13px;
   }
-  .social {
-    margin-top: 12px;
-  }
+
   .flow {
     flex-direction: column;
   }
@@ -750,9 +768,11 @@ pre {
   }
 }
 @media (max-width: 365px) {
-  .hero .actions {
-    display: grid;
-  }
+  .hero .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .hero .actions a.button,.hero .actions a.outline{font-size:13px;padding:11px 4px;gap:4px}
+  .profiles {gap:11px}
+  .profiles a{font-size:13px}
+  .profiles svg{width:16px}
   .actions a.button,
   .actions a.outline {
     width: 100%;

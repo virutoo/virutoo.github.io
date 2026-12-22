@@ -356,7 +356,7 @@ test("verified static output only, including branded icon", () => {
     "robots.txt",
     "sitemap.xml",
     "rss.xml",
-    "favicon.ico", "network.webp","network-small.webp","social.png","quiz-480.webp","quiz-1120.webp","red-480.webp","red-1120.webp",
+    "favicon.ico", "hood-480.webp","hood-768.webp","hood-1152.webp","hood-1536.webp","social.png","quiz-480.webp","quiz-1120.webp","red-480.webp","red-1120.webp",
     "Rama-Krishnan.pdf",
   ];
   for (const p of readdirSync("dist", { recursive: true })) {

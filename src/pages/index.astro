@@ -1,4 +1,5 @@
 ---
+import Profiles from '../Profiles.astro'
 import Layout from '../Layout.astro'
 import contributions from '../contributions.json'
 import Icon from '../Icon.astro'
@@ -13,14 +14,16 @@ import Notes from '../Notes.astro'
 <div class="role">Aspiring Penetration Tester</div>
 <p>I build cybersecurity tools and write about what I learn, from tracing access in Active Directory to designing software that keeps study data private.</p>
 <div class="actions"><a class="button" href="#projects">Explore Projects <Icon name="arrow"/></a><a class="outline" href="/resume/"><Icon name="doc"/>View Résumé</a></div>
-<a class="social" href="https://github.com/virutoo"><Icon name="github"/>GitHub <Icon name="external" size={15}/></a>
+<Profiles/>
 </div>
-<div class="world"><img src="/network.webp" srcset="/network-small.webp 760w, /network.webp 1450w" sizes="(max-width:700px) 92vw, 48vw" fetchpriority="high" width="1450" height="1155" alt=""/></div>
+<div class="artwork" aria-hidden="true">
+<img src="/hood-768.webp" srcset="/hood-480.webp 480w, /hood-768.webp 768w, /hood-1152.webp 1152w, /hood-1536.webp 1536w" sizes="(max-width:700px) min(99vw, 440px), (max-width:900px) 49vw, min(56vw, 732px)" fetchpriority="high" width="1536" height="1024" alt=""/>
+</div>
 </section>
 <section id="projects"><div class="heading"><div><small class="label">01 / Portfolio</small><h2>Featured projects</h2></div><a href="https://github.com/virutoo?tab=repositories">All repositories <Icon name="external"/></a></div><Cards/></section>
 <section id="skills"><small class="label">02 / Skills</small><h2>Technical expertise</h2><Skills/></section>
 {contributions.length>0 && <section id="contributions"><h2>Open source contributions</h2>{contributions.map(({url,kinds})=><a class="row" href={url}>{kinds.join(' · ')} · {url.split('/').slice(3,5).join('/')} ↗</a>)}</section>}
 <section id="blog"><div class="heading"><div><small class="label">03 / Field notes</small><h2>Research & writing</h2></div><a href="/writing/">Writing hub <Icon name="arrow"/></a></div><Notes/></section>
 <section id="about"><small class="label">04 / Background</small><h2>From mechanics to cybersecurity</h2><p>I studied mechanical engineering and am preparing for CEH v13. I’m interested in junior penetration testing roles, especially in web and identity security.</p><div class="actions"><a href="/about/">About me <Icon name="arrow"/></a><a href="/about/#roadmap">Learning roadmap</a><a href="/resume/">Résumé</a></div></section>
-<section id="contact"><small class="label">05 / Contact</small><h2>Get in touch</h2><p>For a question about a project, open an issue in its GitHub repository. Keep sensitive details out of public issues.</p><div class="actions"><a class="button" href="https://github.com/virutoo"><Icon name="github"/>GitHub profile</a><a href="/recruiters/">For recruiters <Icon name="arrow"/></a></div></section>
+<section id="contact"><small class="label">05 / Contact</small><h2>Get in touch</h2><p>For a question about a project, open an issue in its GitHub repository. Keep sensitive details out of public issues.</p><Profiles/><div class="actions"><a class="outline" href="/recruiters/">For recruiters <Icon name="arrow"/></a></div></section>
 </Layout>
